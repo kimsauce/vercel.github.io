@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>I Built RAG-Powered AI Search Into Our Docs Site | Kim Pohas</title>
-  <meta name="description" content="A solo docs platform engineer evaluates four LLMs and implements RAG-powered AI search for a documentation site.">
+  <meta name="description" content="A solo docs platform engineer evaluates four LLMs and implements RAG-powered AI search for a docs site.">
   <meta name="robots" content="noindex, nofollow">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -365,9 +365,9 @@
 
   <article>
 
-    <p>Up until recently, my approach to content discoverability was centered on the SEO-driven world of keyword search. The logic was straightforward: if users couldn't locate your documentation, the solution was superior search. You needed to be indexed, ranked, and discovered.</p>
+    <p>Up until recently, my approach to content discoverability was centered on the SEO-driven world of keyword search. The logic was straightforward: if users couldn't locate your docs, the solution was superior search. You needed to be indexed, ranked, and discovered.</p>
 
-    <p>That paradigm eventually shifted. The emergence of AI-driven answer engines, now referred to as answer engine optimization (AEO) or generative engine optimization (GEO), completely redefined the challenge. Users have moved beyond simple searching; they are now asking complex questions and demanding immediate, direct answers rather than a catalog of pages to sift through. This change in mental models occurred rapidly, leaving many documentation platforms ill-equipped to handle it.</p>
+    <p>That paradigm eventually shifted. The emergence of AI-driven answer engines, now referred to as answer engine optimization (AEO) or generative engine optimization (GEO), completely redefined the challenge. Users have moved beyond simple searching; they are now asking complex questions and demanding immediate, direct answers rather than a catalog of pages to sift through. This change in mental models occurred rapidly, leaving many docs platforms ill-equipped to handle it.</p>
 
     <p>My docs site at Sumo Logic was no exception. I cater to developers, security engineers, and SREs navigating a highly complex observability platform. When a user searches for "parse regex" at 2 a.m. in the middle of a critical incident, they don't have the luxury of browsing ten different results to find the one that fits their needs. They need an immediate answer.</p>
 
@@ -389,7 +389,7 @@
 
     <p>For a solo operator, the maintenance profile matters as much as the capability. Ask AI connects to the existing Algolia index and stays current automatically as I publish. That's the right answer when the alternative is another configuration layer to tune and troubleshoot alone.</p>
 
-    <h2>Evaluating four LLMs for documentation Q&amp;A</h2>
+    <h2>Evaluating LLMs for docs queries</h2>
 
     <p>I tested Amazon Nova, ChatGPT, Claude, and Google Gemini. My criteria were specific to the use case: accuracy of answers grounded in indexed content, latency (our users are often mid-incident), quality of citations, and cost at expected query volumes.</p>
 
@@ -433,21 +433,21 @@
 
     <p>For a solo Algolia admin who has spent years manually tuning relevance to surface the right pages, watching the system synthesize a precise answer from three separate docs in under two seconds is genuinely satisfying. It doesn't replace the underlying index work. The quality of Ask AI answers is directly proportional to the quality of the indexed content. But it compounds that work in a way that keyword search never did.</p>
 
-    <h2>Key Takeaways: What I'd Do Differently</h2>
+    <h2>Key takeaways: what I'd do differently</h2>
 
     <p>The technical execution is the quick part; the real time-sink is the approval cycle. My biggest advice is to bring security into the loop as early as possible, as there are no shortcuts for that process.</p>
 
-    <h2>The Reality of "AI for Docs"</h2>
+    <h2>The reality of "AI for docs"</h2>
 
-    <p>What I've developed is a solution that efficiently answers queries, identifies previously hidden content gaps, and scales alongside evolving documentation without needing retraining.</p>
+    <p>What I've developed is a solution that efficiently answers queries, identifies previously hidden content gaps, and scales alongside evolving docs without needing retraining.</p>
 
     <p>However, it isn't "set and forget." Success requires meaningful investment in architecture, security oversight, financial modeling, and the continuous analysis of Gemini conversation logs.</p>
 
-    <p>For anyone operating solo, the strategy is simple: prioritize capabilities that strengthen your existing infrastructure without adding to your maintenance load. Ask AI is a rare win in this regard—it plugs directly into my managed index, updates automatically, and provides data that drives better documentation strategy.</p>
+    <p>For anyone operating solo, the strategy is simple: prioritize capabilities that strengthen your existing infrastructure without adding to your maintenance load. Ask AI is a rare win in this regard—it plugs directly into my managed index, updates automatically, and provides data that drives better docs strategy.</p>
 
-    <p>This isn't about search replacement; it's about finally closing the distance between user intent and documentation answers. For a one-person docs team, that alignment is far more valuable than any manual relevance tuning.</p>
+    <p>This isn't about search replacement; it's about finally closing the distance between user intent and docs answers. For a one-person docs team, that alignment is far more valuable than any manual relevance tuning.</p>
 
-    <p>Beyond implementing Algolia Ask AI, I’ve also built out Claude Code infrastructure (commands, skills, hooks, and more). While these initiatives have created a robust starting point, the work continues; nevertheless, I am now better equipped to handle the shifting requirements of AI-driven documentation.</p>
+    <p>Beyond implementing Algolia Ask AI, I’ve also built out Claude Code infrastructure (commands, skills, hooks, and more). While these initiatives have created a robust starting point, the work continues; nevertheless, I am now better equipped to handle the shifting requirements of AI-driven docs.</p>
 
     <div class="bio">
       <div class="bio-avatar">KP</div>
