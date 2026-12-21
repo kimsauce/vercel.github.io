@@ -5,12 +5,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>How I built a Claude Code workflow for my docs team | Kim Pohas</title>
-  <meta name="description" content="How three writers used Claude Code for feature docs, release notes, and code review, and what I learned from counting commits.">
+  <meta name="description" content="How I used Claude Code to keep about 2,000 docs consistent and give contributors a shared workflow from Jira tickets through GitHub peer review.">
   <meta name="robots" content="noindex, nofollow">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=theme-7">
+  <link rel="stylesheet" href="style.css?v=editorial-2">
 </head>
 <body>
 <header class="masthead">
@@ -37,44 +37,78 @@
   </div>
 
   <article>
-  <p>I lead documentation for Sumo Logic, a small team covering an entire observability platform. We didn’t have any shared AI tooling, so every writer worked a little differently, and none of it would scale if the team got smaller. I built a Claude Code foundation — commands, skills, and shared conventions in CLAUDE.md — to give the team a common, repeatable way to draft, review, and ship docs. Then I wanted to know whether any of it actually made a difference, so I started counting commits.</p>
-  <h2>From a Jira ticket to a pull request</h2>
-  <p>We had a style guide at Sumo Logic. Hardly anyone followed it. So naturally, one of the first things I did was make it longer.</p>
-  <p>There was a good reason. I’d audited our highest-ranked docs for image alt text, fixed issues, and added accessibility guidance. But the next time someone added a screenshot, they still had to remember to look up the rule.</p>
-  <p>I co-led our company’s Claude Code pilot as access evolved from a manual, proxy-based login to single sign-on, working closely with our infra and IT teams. I put shared conventions in <code>CLAUDE.md</code> for the docs team, then built tools around the work we do every release. We now have <a href="https://github.com/SumoLogic/sumologic-documentation/tree/main/.claude">a set of custom commands and specialized skills</a>. Here’s how they fit together.</p>
+  <p>We had a style guide at Sumo Logic. Hardly anyone followed it. So naturally, I found someone who would.</p>
+  <p>Claude Code.</p>
+  <p>I put our style rules in <code>CLAUDE.md</code> and built a custom <a href="https://github.com/SumoLogic/sumologic-documentation/blob/main/.claude/skills/sumo-style/SKILL.md">style review skill</a> to check edits against them.</p>
+  <p>We have a tiny docs team, about 2,000 docs, and contributors from all over the company. How much of our style guide can I reasonably expect someone who contributes a doc once in a while to know?</p>
+
+  <h2>How I got started with Claude Code</h2>
+  <p>Years before Claude Code existed, I built our React-based Docusaurus site, set up Markdown authoring on GitHub, integrated Algolia search, and put together the CI/CD pipeline that deploys the site. We were short-staffed, so I taught myself mostly by Googling and watching YouTube videos.</p>
+  <p>Setting up single sign-on across that whole toolchain — GitHub, Algolia, Profound, and more — was part of the same effort. It’s what let the rest of the team treat docs as code, too.</p>
+  <p>In late 2025, I started using Claude Code in that same docs repo. For the first time, a project like auditing the entire site against our style guide felt doable.</p>
+  <p>When I found out our infrastructure and IT teams were starting a companywide Claude Code pilot, I jumped in. I wanted to spread the gospel of Claude Code and help standardize how we used <code>CLAUDE.md</code> and <code>AGENTS.md</code> across our repos.</p>
+  <p>I co-led the pilot, working with both teams as we moved from a manual, proxy-based login to single sign-on. At the same time, I was building out the <a href="https://github.com/SumoLogic/sumologic-documentation/tree/main/.claude">commands and skills</a> in our docs repo.</p>
+  <p>I had two things in mind. How do we keep the docs consistent no matter who writes them? And how do we get from a Jira ticket to a published doc without every writer having to figure out the same steps for themselves?</p>
+
+  <h2>Keeping about 2,000 docs consistent</h2>
+  <p>We use the same style rules whether we’re reviewing a single pull request (PR) or auditing the entire site.</p>
+  <p>I also built an open-source documentation style reviewer using the Claude API, so other teams can run the same checks against their own style guide.</p>
+  <p>Claude Code checks our terminology against the <a href="https://www.sumologic.com/help/docs/contributing/glossary/">Sumo Logic glossary</a> and <a href="https://www.sumologic.com/help/docs/contributing/word-list/">word list</a>.</p>
+  <p>Then there’s the question of what goes where. Take a setup guide and a release note for the same feature. The setup guide needs the steps to configure a client. The release note can tell existing users what changed and link straight to those steps. I built that distinction into our doc templates.</p>
+  <p>To help people and AI tools find those docs, I wrote separate guidance for search engine optimization (SEO), answer engine optimization (AEO), and generative engine optimization (GEO).</p>
+  <p>Product managers, engineers, TAEs, and other subject matter experts can run the same commands we do. I wrote a reference guide to get them started. They know the product. They shouldn’t have to memorize our style guide to contribute a doc.</p>
+
+  <h2>From a Jira ticket to a docs PR</h2>
+  <p>All our docs work starts with a Jira ticket. Subject matter experts can create one by filling out our intake form in Jira Service Management.</p>
+  <p>I connected Jira and GitHub to Claude Code through the Model Context Protocol (MCP). Later, I connected our Algolia search analytics, too. If a search turns up no results and I find a gap in our docs, I can open a Jira ticket and draft an outline in the same session.</p>
+  <p>I built a template for Jira tickets. I even <a href="https://github.com/SumoLogic/sumologic-documentation/tree/main/.claude/skills/pr-template-guide">templated the wording of our GitHub PRs</a>, right down to the title. Here’s how we get from one to the other for a product change.</p>
   <ol>
-    <li><strong>Start with the change.</strong> I connected Jira and GitHub through the Model Context Protocol (MCP). A writer can bring the ticket and the engineering pull request into the same Claude Code session and compare what was requested with what changed. I later connected our Algolia search analytics through MCP too, so a search that returns no results can turn into a drafted doc outline and a Jira ticket in that same session, instead of several separate steps.</li>
-    <li><strong>Draft for the reader.</strong> Our commands are templates: they walk a contributor through the same steps I’d take, with our style guide and AEO/GEO/SEO checks built in, not bolted on after. The setup guide needs the steps to configure a client. The release note can tell existing users what changed and link straight to those steps.</li>
-    <li><strong>Review the diff.</strong> I built skills to check edits against our style guide and GitHub Actions workflows for automated checks and on-demand AI review. I also built an open-source documentation style reviewer using the Claude API, so other teams can run the same checks against their own style guide. None of that replaces peer review — every change still goes through a teammate before it merges, because a second set of eyes catches mistakes an automated check misses, keeps our voice and terminology consistent, and is how writers pick up the parts of the product and the repo they don’t own yet. Keeping a human in the loop matters here; review isn’t something I wanted to automate away. We also use Claude Code for editorial audits and to check how easily people and AI tools can find our docs.</li>
+    <li><strong>Start with the change.</strong> A writer can bring the ticket and the engineering PR into the same Claude Code session and compare what was requested with what changed.</li>
+    <li><strong>Draft the doc.</strong> The writer picks the command for the type of doc they’re writing. It walks them through the same steps I’d take to turn the ticket and the code changes into a draft.</li>
+    <li><strong>Preview the change.</strong> I built a Claude Code command that pushes a branch straight through our staging pipeline, so a writer can preview a change without memorizing our branch-naming conventions.</li>
+    <li><strong>Review the diff.</strong> I built GitHub Actions workflows for automated checks and on-demand AI review. We use Claude Code to help review each other’s PRs before they merge. Claude doesn’t approve or reject them. We do.</li>
   </ol>
-  <p>I also wrote a reference guide so product managers and engineers can run these same commands themselves — drafting a doc from a Jira ticket or auditing one for style and SEO doesn’t require being a technical writer.</p>
-  <h2>What changed when our team got smaller</h2>
-  <p>When headcount tightened and we didn’t backfill an open seat, I wanted to know how much work we were still getting through. I compared commit volume before and after the change. We kept up nearly all of our previous output, with each remaining writer covering more ground.</p>
-  <p>Every writer on the team adopted Claude Code, which I tracked with a weekly team leaderboard. A large share of our merged commits now credit Claude as a co-author. A one-line fix and a new integration guide can each count as one commit, so I looked at time spent on the work, too.</p>
+  <p>A second set of eyes catches mistakes an automated check misses and keeps our voice and terminology consistent. It’s also how writers pick up the parts of the product and the repo they don’t own yet.</p>
+  <p>And since I’m particular about how we sound outside the docs, too, I use a <a href="https://github.com/SumoLogic/sumologic-documentation/tree/main/.claude/skills/humanizer">humanizer skill</a> on every comment Claude Code writes for GitHub, Jira, and Slack.</p>
+
+  <h2 id="smaller-team">What changed when our team got smaller</h2>
+  <p>Shortly after I finished setting up the Claude Code scaffolding in our docs repo, we didn’t backfill an open seat. Engineering was shipping more, and we had fewer writers. I wanted to know how much work we were still getting through.</p>
+  <p>So I compared commit volume before and after the change. We made nearly as many commits with fewer writers.</p>
+  <p>Every writer on the team adopted Claude Code, which I tracked with a weekly team leaderboard. A large share of our merged commits now credit Claude as a co-author.</p>
+  <p>A one-line fix and a new integration guide can each count as one commit, so I looked at time spent on the work, too.</p>
   <ul>
     <li><strong>Feature documentation.</strong> On one production assignment, a writer on my team meaningfully cut the time it took to create the docs.</li>
     <li><strong>Individual tasks.</strong> I measured substantial time savings on tasks where we used AI. That measurement covers only the assisted parts of the job.</li>
-    <li><strong>Platform engineering.</strong> I estimated this work was a significant part of my workload, and that it’s part of why we haven’t needed a separate platform hire.</li>
+    <li><strong>Platform engineering.</strong> I estimated that platform engineering accounted for a significant share of my time. I think that’s part of why we haven’t needed a separate platform hire.</li>
   </ul>
   <p>I also checked my own Jira ticket history and saw a clear increase in my output. Tickets vary in scope, so I can’t say how much of that increase came from Claude Code alone.</p>
-  <h2>What I built on the docs site</h2>
-  <p>I built the React-based Docusaurus site — Markdown authoring on GitHub, the Algolia search integration, and the CI/CD pipeline that deploys it — years before Claude Code existed. I taught myself mostly by Googling and watching YouTube videos, since we were short-staffed and there was no AI around yet to help. Setting up single sign-on across that whole toolchain — GitHub, Algolia, Profound, and more — was part of the same effort, and it’s what let the rest of the team treat docs as code too, not just me. I still maintain all of it, so I wanted to see how far I could get layering Claude Code on top of that foundation. I also built a Claude Code command that pushes a branch straight through our staging pipeline, so a writer can preview a change without memorizing our branch-naming conventions.</p>
-  <p>The first was syntax highlighting. Sumo Logic has its own log search language. I used Claude Code to develop custom highlighting so readers could pick out the parts of a query in our code samples.</p>
-  <p>The second was <a href="ask-ai.html">Algolia Ask AI</a>. I built the React button and chat sidebar and configured the prompt layer that connects our indexed docs to Gemini Flash. I’ve finished user acceptance testing and am preparing to launch.</p>
-  <p>The third was the <a href="https://www.sumologic.com/help/docs/dojo-ai/mcp-server/">Sumo Logic MCP Server guide</a> — the setup instructions for connecting Claude Code to Sumo Logic. I used those same commands and skills to write and maintain it through every preview release.</p>
-  <p>The next step is pulling in Support, Professional Services, and Sales Engineering as technical reviewers too, so the people closest to customers can vouch for accuracy without adding to anyone’s workload. I’m also working on a workflow that opens a docs PR automatically whenever a UI change merges in the product repo, so docs stop drifting out of date between releases.</p>
+  <p>Here’s what mattered more to me. Even with a smaller team, we didn’t miss a single release deadline for the Dojo AI docs.</p>
+
+  <h2>Three projects I took on with Claude Code</h2>
+  <p>I still maintain the docs site alongside the day-to-day work of documenting releases. That’s where Claude Code has been a force multiplier for me.</p>
+  <ul>
+    <li><strong>Syntax highlighting.</strong> Sumo Logic has its own log search language. I used Claude Code to develop custom highlighting so readers could pick out the parts of a query in our code samples.</li>
+    <li><strong><a href="ask-ai.html">Algolia Ask AI</a>.</strong> I built the React button and chat sidebar and configured the prompt layer that connects our indexed docs to Gemini Flash. I’ve finished user acceptance testing and am preparing to launch.</li>
+    <li><strong>Sitewide accessibility audit.</strong> I used Claude Code to audit image alt text across our docs and review the site’s CSS against the Web Content Accessibility Guidelines (WCAG).</li>
+  </ul>
+
+  <h2>Claude Code as a thinking partner</h2>
+  <p>Things got a little meta when I wrote the <a href="https://www.sumologic.com/help/docs/dojo-ai/mcp-server/">Sumo Logic MCP Server guide</a>. I used Claude Code to document how to connect Claude Code to Sumo Logic. The server lets customers query and work with their Sumo Logic data directly in Claude Code or other AI tools that support MCP.</p>
+  <p>With each preview release, I’d talk through the changes with Claude Code. What did they mean for someone following the setup instructions? Which steps did I need to revisit? I used the same commands and skills I’d built for the team to keep the guide up to date.</p>
+  <p>Our AI features change quickly. Having a thinking partner has helped our smaller team keep up.</p>
+
+  <h2>What’s next</h2>
+  <p>I’d like to bring in Support, Professional Services, and Sales Engineering as technical reviewers, too. The trick is getting input from the people closest to customers without adding to their workload.</p>
+  <p>I’m also working on a way to open a docs PR automatically whenever a UI change merges in the product repo, so docs stop drifting out of date between releases.</p>
 
     <div class="bio">
       <div class="bio-avatar">KP</div>
       <div class="bio-text">
-        <p><strong>Kim Pohas</strong> is Lead Technical Writer and Docs Platform Engineer at Sumo Logic, where she owns the full docs platform stack at <a href="https://sumologic.com/help" target="_blank">sumologic.com/help</a>.</p>
+        <p><strong>Kim Pohas</strong> is Lead Technical Writer at Sumo Logic. She also builds and maintains the docs platform at <a href="https://sumologic.com/help" target="_blank">sumologic.com/help</a>.</p>
       </div>
     </div>
   </article>
 </main>
-<footer>
-    <p>kimsauce.github.io</p>
-  </footer>
 <script src="theme.js" defer></script>
 </body>
 </html>
