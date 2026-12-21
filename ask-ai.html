@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>(function(){try{var t=localStorage.getItem('theme');if(!t){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>I Built RAG-Powered AI Search Into Our Docs Site. Here’s What I Learned. | Kim Pohas</title>
+  <meta name="description" content="How I evaluated four models for Algolia Ask AI, built a scoring rubric, and organized user acceptance testing.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=theme-7">
+</head>
+<body>
+<header class="masthead">
+    <a class="masthead-name" href="./">Kim Pohas</a>
+    <nav class="masthead-links">
+      <a href="https://linkedin.com/in/kimpohas" target="_blank">LinkedIn</a>
+      <a href="https://github.com/kimsauce" target="_blank">GitHub</a>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </nav>
+  </header>
+<main>
+  <div class="hero">
+    <div class="hero-text">
+      <span class="tag">Platform Engineering / AI Search</span>
+      <h1>I Built RAG-Powered AI Search Into Our Docs Site. Here’s What I Learned.</h1>
+      <div class="hero-meta">
+        <span class="byline">Kim Pohas</span>
+      </div>
+    </div>
+    <img class="hero-img" src="dog-coding-glasses.jpg" alt="A golden retriever wearing glasses and a plaid shirt, looking up from a keyboard at a monitor showing code">
+  </div>
+
+  <article>
+
+    <p>Up until recently, my approach to content discoverability was centered on the SEO-driven world of keyword search. The logic was straightforward: if users couldn’t locate your docs, the solution was superior search. You needed to be indexed, ranked, and discovered.</p>
+
+    <p>That paradigm eventually shifted. The emergence of AI-driven answer engines, now referred to as answer engine optimization (AEO) or generative engine optimization (GEO), completely redefined the challenge. Users have moved beyond simple searching; they are now asking complex questions and demanding immediate, direct answers rather than a catalog of pages to sift through. This change in mental models occurred rapidly, leaving many docs platforms ill-equipped to handle it.</p>
+
+    <p>My docs site at Sumo Logic was no exception. I cater to developers, security engineers, and SREs navigating a highly complex observability platform. When a user searches for “parse regex” at 2 a.m. in the middle of a critical incident, they don’t have the luxury of browsing ten different results to find the one that fits their needs. They need an immediate answer.</p>
+
+    <p>I had previously invested in Algolia—the gold standard for in-site search—which offered outstanding indexing, speed, and analytics. However, the software wasn’t the problem; it functioned perfectly as a keyword processor. The bottleneck was the medium itself: keyword search merely produces a list of pages. It lacks the ability to synthesize information from multiple sources, interpret intent, or offer the direct answers users actually need. The format, not the engine, was the limitation.</p>
+
+    <p>Managing this as a team of one presents a significant challenge. As the sole full-time tech writer, platform engineer, and Algolia administrator, I handle everything from content creation to analytics to CI/CD pipelines. Algolia demands intensive manual labor for relevance tuning and complex configurations—tasks usually handled by entire teams in larger organizations. Every hour I spend adjusting search weights in a dashboard is an hour sacrificed from writing.</p>
+
+    <p>Consequently, when Algolia introduced the Ask AI feature, I didn’t see it as just another feature; I saw it as a vital tool for survival.</p>
+
+    <h2>The architecture: why RAG, and why it mattered</h2>
+
+    <p>Algolia’s Ask AI is a “Bring Your Own LLM” system. Algolia handles the orchestration layer: taking a user’s natural language query, running semantic search against indexed content, assembling the most relevant passages into a context window, and sending that package to whatever LLM you’ve connected. The LLM generates an answer grounded in those retrieved passages, not in its general training data. Built-in observability, guardrails, and MCP integration come with it, so none of that is something I had to stand up myself.</p>
+
+    <p>One thing worth noting: none of the user-facing interface is out of the box. The Ask AI button in the site navigation and the sidebar chat panel that opens when a user clicks it are custom React components I built from scratch. Algolia provides the AI orchestration and the widget API. The nav integration, the sidebar layout, the open/close behavior, the visual design: all of it is custom. For a docs site running on Docusaurus, that kind of frontend ownership is the only way to make a third-party AI feature feel native rather than bolted on.</p>
+
+    <p>This is retrieval-augmented generation (RAG), and for a docs use case, it’s the only architecture that makes sense. Our docs are updated constantly. An LLM trained on a static snapshot of the internet would hallucinate outdated API behavior or reference features we’ve renamed. With RAG, the model answers based on what the index says right now. When I update a doc, the answer updates. No retraining, no manual tagging, no drift.</p>
+
+    <p>RAG is also transparent. Every answer includes citations back to the source pages. Users can verify the answer against the original doc. In our domain, security and observability engineers are not going to trust an AI answer they cannot audit. That auditability is the price of admission.</p>
+
+    <p>For a solo operator, the maintenance profile matters as much as the capability. Ask AI connects to the existing Algolia index and stays current automatically as I publish. That’s the right answer when the alternative is another configuration layer to tune and troubleshoot alone.</p>
+
+    <h2>Evaluating LLMs for docs queries</h2>
+
+    <p>I tested Amazon Nova, ChatGPT, Claude, and Google Gemini. I built a scoring rubric specific to the use case: accuracy of answers grounded in indexed content, hallucination rate, latency (our users are often mid-incident), quality of citations, and cost at expected query volumes.</p>
+
+    <div class="llm-block">
+      <p><strong>Amazon Nova</strong> was my going-in expectation for the budget option. Our team already had approved access to it, alongside ChatGPT and Claude. It was fine. Not the answer for this use case.</p>
+    </div>
+
+    <div class="llm-block">
+      <p><strong>ChatGPT</strong> performed well on general reasoning but showed a tendency to synthesize beyond the retrieved context. For a docs use case, that’s a liability. I need the model to say it does not have that information when the docs don’t cover something, not generate a plausible-sounding answer from training data. Response times were also slower than I needed for a search-adjacent experience.</p>
+    </div>
+
+    <div class="llm-block">
+      <p><strong>Claude</strong> had strong grounding behavior and notably good citation quality. The responses were careful and well-structured, but slightly slower than I wanted.</p>
+    </div>
+
+    <div class="llm-block winner">
+      <p><strong>Gemini</strong> delivered the best balance of speed, accuracy, and grounding quality by a meaningful margin. But it wasn’t in our approved stack, which meant building a business case for a new Google Cloud subscription. Side-by-side comparisons on the queries that mattered most made the case easy, and I got approval.</p>
+    </div>
+
+    <p>The final question for any docs AI is simple: can it answer correctly, quickly, and honestly say when it can’t? Gemini Flash hit all three.</p>
+
+    <h2>What the security review actually looked like</h2>
+
+    <p>Getting an AI feature through security and compliance reviews is its own project, and as a solo operator you feel every delay acutely.</p>
+
+    <p>Security’s focus was the attack surface. The data flow sends user queries and retrieved content passages to Google’s Gemini API, and security wanted confidence that the endpoint was locked down — an exposed LLM endpoint is exactly what gets hijacked and resold for unauthorized use. I scoped it carefully: the Ask AI assistant is configured to run only on our docs site, domain allowlisting blocks API calls from anywhere else, and Algolia’s rate limiting operates at three layers: per IP, per user session, and per conversation, so nothing can quietly run up our bill at scale. On the Google Cloud side, I also restricted the Gemini API key itself — scoped to that one API and to our domain’s referrers — so a leaked key couldn’t be hijacked and resold for unauthorized use elsewhere. I also turned on Ask AI’s guardrails, which classify both the incoming question and the generated answer against policy categories before either reaches the model, and return a fallback response instead of a blocked one. On Gemini’s paid tier, customer data is not used for model training, which addressed the core concern directly.</p>
+
+    <p>I also built an explicit cost model: current search volume, assumed Ask AI adoption rate, token limits per response, projected monthly Gemini API spend — on top of an Algolia contract we already had, with no new vendor to add. The projection gave leadership enough confidence to approve a trial budget.</p>
+
+    <h2>What I observed in internal testing</h2>
+
+    <p>I organized user acceptance testing in phases: the docs team went first, on a staging environment, then a broader internal group across Sales, Support, Engineering, UX, and Product. Each phase had to clear a go/no-go before the next began. We’ve completed testing and are getting ready to launch Ask AI on our docs site. Internal testing surfaced behavior worth understanding before you build something similar.</p>
+
+    <p>Each tester ran queries in their area of expertise and scored every response across accuracy, relevance, completeness, citations, and clarity, with hallucination flagged separately. That rubric, not gut feel, is what decided go/no-go between phases.</p>
+
+    <p>The capability that impressed me most is how well the system synthesizes answers across multiple docs. A user setting up a data collector and configuring sources typically needs information spread across several different pages. Keyword search returns a list and makes the user do the assembly work. Ask AI pulls the relevant pieces together into a single coherent answer with citations. For complex multi-step workflows, exactly what our users navigate daily, that synthesis is the difference between a search experience and an answer experience.</p>
+
+    <p>I also tested it adversarially. I fed it queries where I knew the correct answer, then deliberately constructed queries around incomplete or ambiguous content to see whether it would fabricate. It didn’t. When the docs didn’t support a confident answer, it said so and pointed to what it did find. That grounding behavior isn’t accidental. It’s a function of the RAG architecture combined with careful system prompt configuration, and it’s worth verifying explicitly before you ship to real users.</p>
+
+    <p>For a solo Algolia admin who has spent years manually tuning relevance to surface the right pages, watching the system synthesize a precise answer from three separate docs in under two seconds is genuinely satisfying. It doesn’t replace the underlying index work. The quality of Ask AI answers is directly proportional to the quality of the indexed content. But it compounds that work in a way that keyword search never did.</p>
+
+    <h2>Key takeaways: what I’d do differently</h2>
+
+    <p>The technical execution is the quick part; the real time-sink is the approval cycle. My biggest advice is to bring security into the loop as early as possible, as there are no shortcuts for that process.</p>
+
+    <h2>The reality of “AI for docs”</h2>
+
+    <p>What I’ve developed is a solution that efficiently answers queries, identifies previously hidden content gaps, and scales alongside evolving docs without needing retraining.</p>
+
+    <p>However, it isn’t “set and forget.” Success requires meaningful investment in architecture, security oversight, financial modeling, and the continuous analysis of Gemini conversation logs.</p>
+
+    <p>Once we launch, I want to know how long it takes people to get an answer and whether we see fewer support tickets for questions our docs already answer. I’d already set up click and conversion tracking in Algolia and a GA4 event for clicks on Contact Support. But clicking Contact Support and actually filing a ticket are two different things. I’ll need to compare those search and click patterns with the tickets Support receives before and after launch.</p>
+
+    <p>For anyone operating solo, the strategy is simple: prioritize capabilities that strengthen your existing infrastructure without adding to your maintenance load. Ask AI is a rare win in this regard—it plugs directly into my managed index, updates automatically, and provides data that drives better docs strategy.</p>
+
+    <p>This isn’t about search replacement; it’s about finally closing the distance between user intent and docs answers. For a one-person docs team, that alignment is far more valuable than any manual relevance tuning.</p>
+
+    <p>Beyond implementing Algolia Ask AI, I’ve also built out Claude Code infrastructure (commands, skills, hooks, and more). It’s a starting point, not a finished system, but I’m better equipped now to handle whatever AI-driven docs throws at me next.</p>
+
+    <div class="bio">
+      <div class="bio-avatar">KP</div>
+      <div class="bio-text">
+        <p><strong>Kim Pohas</strong> is Lead Technical Writer and Docs Platform Engineer at Sumo Logic, where she owns the full docs platform stack at <a href="https://sumologic.com/help" target="_blank">sumologic.com/help</a>.</p>
+      </div>
+    </div>
+  </article>
+</main>
+<footer>
+    <p>kimsauce.github.io</p>
+  </footer>
+<script src="theme.js" defer></script>
+</body>
+</html>
