@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 240">
+  <defs>
+    <pattern id="grid" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r=".95" fill="#244bc2" opacity=".35"/></pattern>
+    <path id="book" d="M35 86Q96 49 172 91Q225 33 307 40L328 159Q249 149 189 211Q113 169 48 206Z"/>
+  </defs>
+  <rect width="360" height="240" fill="url(#grid)"/>
+  <g stroke="#244bc2" stroke-width="2" stroke-linejoin="round">
+    <use href="#book" fill="#244bc2" y="13"/>
+    <use href="#book" fill="#faf9f5" y="8"/>
+    <use href="#book" fill="#faf9f5" y="4"/>
+    <use href="#book" fill="#faf9f5"/>
+    <path fill="none" d="M172 91L189 211M59 102Q105 79 150 101M61 113Q107 90 152 112M63 124Q109 101 154 123M67 153Q113 130 158 152M69 164Q108 145 134 156M214 151Q254 115 297 121M216 162Q243 138 266 136"/>
+    <path d="M222 75Q240 62 257 57L267 110L247 103L232 128Z" fill="#244bc2"/>
+    <path fill="none" d="M147 22L161 58M110 36L143 64M189 15L179 55" stroke-width="3"/>
+  </g>
+</svg>

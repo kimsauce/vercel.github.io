@@ -1,465 +1,132 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script>(function(){try{var t=localStorage.getItem('theme');if(!t){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>I Built RAG-Powered AI Search Into Our Docs Site | Kim Pohas</title>
-  <meta name="description" content="A solo docs platform engineer evaluates four LLMs and implements RAG-powered AI search for a docs site.">
+  <title>Developer documentation and writing | Kim Pohas</title>
+  <meta name="description" content="Selected developer guides, open-source tools, and case studies by Kim Pohas, Lead Technical Writer at Sumo Logic.">
   <meta name="robots" content="noindex, nofollow">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    :root {
-      --ink: #1a1814;
-      --ink-mid: #3d3a34;
-      --ink-light: #7a746a;
-      --ink-faint: #b8b2a8;
-      --paper: #faf8f4;
-      --paper-warm: #f2ede4;
-      --paper-rule: #e8e2d8;
-      --accent: #c84b2f;
-      --accent-light: #f5ede9;
-      --code-bg: #f0ece4;
-      --max: 680px;
-    }
-
-    html { font-size: 18px; }
-
-    body {
-      background: var(--paper);
-      color: var(--ink);
-      font-family: 'Lora', Georgia, serif;
-      line-height: 1.75;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    /* Header / masthead */
-    .masthead {
-      border-bottom: 1px solid var(--paper-rule);
-      padding: 1.4rem 2rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .masthead-name {
-      font-family: 'DM Sans', sans-serif;
-      font-weight: 500;
-      font-size: 0.85rem;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--ink-mid);
-      text-decoration: none;
-    }
-
-    .masthead-links {
-      display: flex;
-      gap: 1.5rem;
-    }
-
-    .masthead-links a {
-      font-family: 'DM Sans', sans-serif;
-      font-size: 0.78rem;
-      color: var(--ink-light);
-      text-decoration: none;
-      letter-spacing: 0.04em;
-    }
-
-    .masthead-links a:hover { color: var(--accent); }
-
-    /* Hero */
-    .hero {
-      max-width: 860px;
-      margin: 0 auto;
-      padding: 5rem 2rem 3.5rem;
-      border-bottom: 1px solid var(--paper-rule);
-    }
-
-    .tag {
-      font-family: 'DM Mono', monospace;
-      font-size: 0.7rem;
-      font-weight: 500;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--accent);
-      display: inline-block;
-      margin-bottom: 1.5rem;
-    }
-
-    .hero h1 {
-      font-family: 'Lora', Georgia, serif;
-      font-size: clamp(1.9rem, 4vw, 2.8rem);
-      font-weight: 600;
-      line-height: 1.22;
-      color: var(--ink);
-      max-width: 720px;
-      margin-bottom: 1.6rem;
-    }
-
-    .hero-meta {
-      display: flex;
-      align-items: center;
-      gap: 1.2rem;
-      flex-wrap: wrap;
-    }
-
-    .byline {
-      font-family: 'DM Sans', sans-serif;
-      font-size: 0.82rem;
-      color: var(--ink-mid);
-      font-weight: 500;
-    }
-
-    .sep {
-      width: 3px;
-      height: 3px;
-      border-radius: 50%;
-      background: var(--ink-faint);
-    }
-
-    .dateline {
-      font-family: 'DM Sans', sans-serif;
-      font-size: 0.82rem;
-      color: var(--ink-light);
-    }
-
-    .pr-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      font-family: 'DM Mono', monospace;
-      font-size: 0.68rem;
-      color: var(--ink-mid);
-      background: var(--paper-warm);
-      border: 1px solid var(--paper-rule);
-      padding: 0.25rem 0.65rem;
-      border-radius: 3px;
-      text-decoration: none;
-      transition: border-color 0.15s, color 0.15s;
-    }
-
-    .pr-chip:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
-    .pr-chip svg { flex-shrink: 0; }
-
-    /* Article body */
-    article {
-      max-width: var(--max);
-      margin: 0 auto;
-      padding: 3.5rem 2rem 5rem;
-    }
-
-    article p {
-      margin-bottom: 1.5rem;
-      color: var(--ink-mid);
-      font-size: 1rem;
-    }
-
-    article p:first-child {
-      font-size: 1.08rem;
-      color: var(--ink);
-    }
-
-    article h2 {
-      font-family: 'Lora', Georgia, serif;
-      font-size: 1.18rem;
-      font-weight: 600;
-      color: var(--ink);
-      margin: 3rem 0 1rem;
-      padding-top: 2.5rem;
-      border-top: 1px solid var(--paper-rule);
-      line-height: 1.35;
-    }
-
-    /* LLM comparison blocks */
-    .llm-block {
-      margin: 0.25rem 0 1.25rem;
-      padding-left: 1.1rem;
-      border-left: 2px solid var(--paper-rule);
-    }
-
-    .llm-block strong {
-      font-family: 'DM Mono', monospace;
-      font-size: 0.82rem;
-      font-weight: 500;
-      color: var(--ink);
-      display: block;
-      margin-bottom: 0.3rem;
-      letter-spacing: 0.02em;
-    }
-
-    .llm-block.winner {
-      border-left-color: var(--accent);
-      background: var(--accent-light);
-      padding: 0.9rem 1.1rem;
-      border-radius: 0 4px 4px 0;
-    }
-
-    .llm-block.winner strong { color: var(--accent); }
-
-    /* Inline code */
-    code {
-      font-family: 'DM Mono', monospace;
-      font-size: 0.82em;
-      background: var(--code-bg);
-      color: var(--ink);
-      padding: 0.1em 0.4em;
-      border-radius: 3px;
-    }
-
-    /* Pull quote */
-    .pullquote {
-      margin: 2.5rem -1.5rem;
-      padding: 1.8rem 2rem;
-      border-top: 2px solid var(--ink);
-      border-bottom: 1px solid var(--paper-rule);
-    }
-
-    .pullquote p {
-      font-size: 1.22rem !important;
-      font-style: italic;
-      color: var(--ink) !important;
-      line-height: 1.6;
-      margin: 0 !important;
-    }
-
-    /* Retro list for "What I'd do differently" */
-    .lessons {
-      list-style: none;
-      counter-reset: lessons;
-      margin: 1rem 0 1.5rem;
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
-    }
-
-    .lessons li {
-      counter-increment: lessons;
-      display: grid;
-      grid-template-columns: 2rem 1fr;
-      gap: 0.75rem;
-      align-items: start;
-    }
-
-    .lessons li::before {
-      content: counter(lessons);
-      font-family: 'DM Mono', monospace;
-      font-size: 0.72rem;
-      font-weight: 500;
-      color: var(--paper);
-      background: var(--ink);
-      width: 1.6rem;
-      height: 1.6rem;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-top: 0.15rem;
-      flex-shrink: 0;
-    }
-
-    .lessons li p {
-      margin: 0 !important;
-    }
-
-    /* Byline footer */
-    .bio {
-      margin-top: 4rem;
-      padding-top: 2rem;
-      border-top: 2px solid var(--ink);
-      display: grid;
-      grid-template-columns: auto 1fr;
-      gap: 1.2rem;
-      align-items: start;
-    }
-
-    .bio-avatar {
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      background: var(--paper-warm);
-      border: 1px solid var(--paper-rule);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: 'DM Sans', sans-serif;
-      font-size: 1rem;
-      font-weight: 500;
-      color: var(--ink-mid);
-      flex-shrink: 0;
-    }
-
-    .bio-text p {
-      font-family: 'DM Sans', sans-serif;
-      font-size: 0.82rem !important;
-      color: var(--ink-light) !important;
-      margin-bottom: 0.3rem !important;
-      line-height: 1.5;
-    }
-
-    .bio-text a {
-      color: var(--ink-mid);
-      text-decoration: underline;
-      text-underline-offset: 2px;
-    }
-
-    .bio-text a:hover { color: var(--accent); }
-
-    /* Footer */
-    footer {
-      border-top: 1px solid var(--paper-rule);
-      padding: 1.5rem 2rem;
-      text-align: center;
-    }
-
-    footer p {
-      font-family: 'DM Sans', sans-serif;
-      font-size: 0.75rem;
-      color: var(--ink-faint);
-    }
-
-    /* Responsive */
-    @media (max-width: 600px) {
-      .hero { padding: 3rem 1.25rem 2.5rem; }
-      article { padding: 2.5rem 1.25rem 4rem; }
-      .pullquote { margin: 2rem 0; }
-      .masthead { padding: 1rem 1.25rem; }
-    }
-
-    /* Subtle entrance */
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(12px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-
-    .hero { animation: fadeUp 0.5s ease both; }
-    article { animation: fadeUp 0.5s 0.1s ease both; }
-  </style>
+  <link rel="stylesheet" href="style.css?v=theme-7">
 </head>
-<body>
-
-  <header class="masthead">
-    <a class="masthead-name" href="#">Kim Pohas</a>
+<body class="portfolio">
+<header class="masthead">
+    <a class="masthead-name" href="./">Kim Pohas</a>
     <nav class="masthead-links">
       <a href="https://linkedin.com/in/kimpohas" target="_blank">LinkedIn</a>
       <a href="https://github.com/kimsauce" target="_blank">GitHub</a>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
     </nav>
   </header>
-
-  <div class="hero">
-    <span class="tag">Platform Engineering / AI Search</span>
-    <h1>I Built RAG-Powered AI Search Into Our Docs Site. Here's What I Learned.</h1>
-    <div class="hero-meta">
-      <span class="byline">Kim Pohas</span>
-      <span class="sep"></span>
-      <span class="dateline">April 2026</span>
-    </div>
+<main class="home">
+<div class="intro">
+  <div>
+    <p class="label">Lead Technical Writer · Sumo Logic</p>
+    <h1>Hi, I’m Kim.</h1>
+    <p>I write developer docs and build the tools my team uses to write, review, and publish them.</p>
   </div>
-
-  <article>
-
-    <p>Up until recently, my approach to content discoverability was centered on the SEO-driven world of keyword search. The logic was straightforward: if users couldn't locate your docs, the solution was superior search. You needed to be indexed, ranked, and discovered.</p>
-
-    <p>That paradigm eventually shifted. The emergence of AI-driven answer engines, now referred to as answer engine optimization (AEO) or generative engine optimization (GEO), completely redefined the challenge. Users have moved beyond simple searching; they are now asking complex questions and demanding immediate, direct answers rather than a catalog of pages to sift through. This change in mental models occurred rapidly, leaving many docs platforms ill-equipped to handle it.</p>
-
-    <p>My docs site at Sumo Logic was no exception. I cater to developers, security engineers, and SREs navigating a highly complex observability platform. When a user searches for "parse regex" at 2 a.m. in the middle of a critical incident, they don't have the luxury of browsing ten different results to find the one that fits their needs. They need an immediate answer.</p>
-
-    <p>I had previously invested in Algolia—the gold standard for in-site search—which offered superb indexing, speed, and analytics. However, the software wasn't the problem; it functioned perfectly as a keyword processor. The bottleneck was the medium itself: keyword search merely produces a list of pages. It lacks the ability to synthesize information from multiple sources, interpret intent, or offer the direct answers users actually need. The format, not the engine, was the limitation.</p>
-
-    <p>Managing this as a team of one presents a significant challenge. As the sole full-time tech writer, platform engineer, and Algolia administrator, I handle everything from content creation to analytics to CI/CD pipelines. Algolia demands intensive manual labor for relevance tuning and complex configurations—tasks usually handled by entire teams in larger organizations. Every hour I spend adjusting search weights in a dashboard is an hour sacrificed from writing.</p>
-
-    <p>Consequently, when Algolia introduced the Ask AI feature, I didn't see it as just another feature; I saw it as a vital tool for survival.</p>
-
-    <h2>The architecture: why RAG, and why it mattered</h2>
-
-    <p>Algolia's Ask AI is a “Bring Your Own LLM” system. Algolia handles the orchestration layer: taking a user's natural language query, running semantic search against indexed content, assembling the most relevant passages into a context window, and sending that package to whatever LLM you've connected. The LLM generates an answer grounded in those retrieved passages, not in its general training data.</p>
-
-    <p>One thing worth noting: none of the user-facing interface is out of the box. The Ask AI button in the site navigation and the sidebar chat panel that opens when a user clicks it are custom React components I built from scratch. Algolia provides the AI orchestration and the widget API. The nav integration, the sidebar layout, the open/close behavior, the visual design: all of it is custom. For a docs site running on Docusaurus, that kind of frontend ownership is the only way to make a third-party AI feature feel native rather than bolted on.</p>
-
-    <p>This is retrieval-augmented generation (RAG), and for a docs use case, it's the only architecture that makes sense. Our docs are updated constantly. An LLM trained on a static snapshot of the internet would hallucinate outdated API behavior or reference features we've renamed. With RAG, the model answers based on what the index says right now. When I update a doc, the answer updates. No retraining, no manual tagging, no drift.</p>
-
-    <p>RAG is also transparent. Every answer includes citations back to the source pages. Users can verify the answer against the original doc. In our domain, security and observability engineers are not going to trust an AI answer they cannot audit. That auditability is the price of admission.</p>
-
-    <p>For a solo operator, the maintenance profile matters as much as the capability. Ask AI connects to the existing Algolia index and stays current automatically as I publish. That's the right answer when the alternative is another configuration layer to tune and troubleshoot alone.</p>
-
-    <h2>Evaluating LLMs for docs queries</h2>
-
-    <p>I tested Amazon Nova, ChatGPT, Claude, and Google Gemini. My criteria were specific to the use case: accuracy of answers grounded in indexed content, latency (our users are often mid-incident), quality of citations, and cost at expected query volumes.</p>
-
-    <div class="llm-block">
-      <p><strong>Amazon Nova</strong> was my going-in expectation for the budget option. Our team already had approved access to it, alongside ChatGPT and Claude. It was fine. Not the answer for this use case.</p>
-    </div>
-
-    <div class="llm-block">
-      <p><strong>ChatGPT</strong> performed well on general reasoning but showed a tendency to synthesize beyond the retrieved context. For a docs use case, that's a liability. I need the model to say it does not have that information when the docs don't cover something, not generate a plausible-sounding answer from training data. Response times were also slower than I needed for a search-adjacent experience.</p>
-    </div>
-
-    <div class="llm-block">
-      <p><strong>Claude</strong> had strong grounding behavior and notably good citation quality. The responses were careful and well-structured, but slightly slower than I wanted.</p>
-    </div>
-
-    <div class="llm-block winner">
-      <p><strong>Gemini</strong> delivered the best balance of speed, accuracy, and grounding quality by a meaningful margin. But it wasn't in our approved stack, which meant building a business case for a new Google Cloud subscription. After running side-by-side comparisons across the queries that mattered most to our users, the performance gap was clear enough to justify the pitch. I made the case for the GCP subscription and got approval.</p>
-    </div>
-
-    <p>The final question for any docs AI is simple: can it answer correctly, quickly, and honestly say when it can't? Flash hit all three.</p>
-
-    <h2>What the security review actually looked like</h2>
-
-    <p>Getting an AI feature through security and compliance reviews is its own project, and as a solo operator you feel every delay acutely.</p>
-
-    <p>Security's focus was the attack surface. The data flow sends user queries and retrieved content passages to Google's Gemini API, and security wanted confidence that the endpoint was locked down. I scoped it carefully: the Ask AI assistant is configured to run only on our docs site, domain allowlisting blocks API calls from anywhere else, and Algolia's rate limiting operates at three layers: per IP, per user session, and per conversation. On Gemini's paid tier, customer data is not used for model training, which addressed the core concern directly.</p>
-
-    <p>I also built an explicit cost model: current search volume, assumed Ask AI adoption rate, token limits per response, projected monthly Gemini API spend. The projection gave leadership enough confidence to approve a trial budget.</p>
-
-    <div class="pullquote">
-      <p>The security review took longer than the technical implementation and first few rounds of user testing combined. The lesson I'd pass on: bring the data flow diagram to security in week one, before beginning technical work.</p>
-    </div>
-
-    <h2>What I observed in internal testing</h2>
-
-    <p>The system is currently in user acceptance testing, not yet in front of external customers. But internal testing has already surfaced behavior worth understanding before you build something similar.</p>
-
-    <p>The capability that impressed me most is how well the system synthesizes answers across multiple docs. A user setting up a data collector and configuring sources typically needs information spread across several different pages. Keyword search returns a list and makes the user do the assembly work. Ask AI pulls the relevant pieces together into a single coherent answer with citations. For complex multi-step workflows, exactly what our users navigate daily, that synthesis is the difference between a search experience and an answer experience.</p>
-
-    <p>I also tested it adversarially. I fed it queries where I knew the correct answer, then deliberately constructed queries around incomplete or ambiguous content to see whether it would fabricate. It didn't. When the docs didn't support a confident answer, it said so and pointed to what it did find. That grounding behavior isn't accidental. It's a function of the RAG architecture combined with careful system prompt configuration, and it's worth verifying explicitly before you ship to real users.</p>
-
-    <p>For a solo Algolia admin who has spent years manually tuning relevance to surface the right pages, watching the system synthesize a precise answer from three separate docs in under two seconds is genuinely satisfying. It doesn't replace the underlying index work. The quality of Ask AI answers is directly proportional to the quality of the indexed content. But it compounds that work in a way that keyword search never did.</p>
-
-    <h2>Key takeaways: what I'd do differently</h2>
-
-    <p>The technical execution is the quick part; the real time-sink is the approval cycle. My biggest advice is to bring security into the loop as early as possible, as there are no shortcuts for that process.</p>
-
-    <h2>The reality of "AI for docs"</h2>
-
-    <p>What I've developed is a solution that efficiently answers queries, identifies previously hidden content gaps, and scales alongside evolving docs without needing retraining.</p>
-
-    <p>However, it isn't "set and forget." Success requires meaningful investment in architecture, security oversight, financial modeling, and the continuous analysis of Gemini conversation logs.</p>
-
-    <p>For anyone operating solo, the strategy is simple: prioritize capabilities that strengthen your existing infrastructure without adding to your maintenance load. Ask AI is a rare win in this regard—it plugs directly into my managed index, updates automatically, and provides data that drives better docs strategy.</p>
-
-    <p>This isn't about search replacement; it's about finally closing the distance between user intent and docs answers. For a one-person docs team, that alignment is far more valuable than any manual relevance tuning.</p>
-
-    <p>Beyond implementing Algolia Ask AI, I’ve also built out Claude Code infrastructure (commands, skills, hooks, and more). While these initiatives have created a robust starting point, the work continues; nevertheless, I am now better equipped to handle the shifting requirements of AI-driven docs.</p>
-
-    <div class="bio">
-      <div class="bio-avatar">KP</div>
-      <div class="bio-text">
-        <p><strong>Kim Pohas</strong> is Lead Technical Writer and Docs Platform Engineer at Sumo Logic, where she owns the full docs platform stack at <a href="https://sumologic.com/help" target="_blank">sumologic.com/help</a>.</p>
-      </div>
-    </div>
-
-  </article>
-
-  <footer>
+  <img src="manual.svg" width="360" height="240" alt="">
+</div>
+<section id="projects">
+  <h2>Platforms and tools</h2>
+  <a class="row" href="https://github.com/SumoLogic/sumologic-documentation/tree/main/.claude">
+    <span class="label">Open source</span>
+    <div><h3>Claude Code skills and commands</h3><p>The style guide, step-by-step doc templates, and AEO/GEO/SEO guidance I built for the team.</p></div>
+    <span aria-hidden="true">↗</span>
+  </a>
+  <a class="row" href="https://github.com/SumoLogic/sumologic-documentation/blob/main/AGENTS.md">
+    <span class="label">Open source</span>
+    <div><h3>AGENTS.md</h3><p>The canonical rulebook I wrote for any AI coding agent working in our docs repo — not just Claude Code.</p></div>
+    <span aria-hidden="true">↗</span>
+  </a>
+  <a class="row" href="https://www.sumologic.com/help/">
+    <span class="label">Docs platform</span>
+    <div><h3>Sumo Logic Docs</h3><p>I led the migration off MindTouch — a closed CMS only tech writers could access — to the open-source Docusaurus site I built for docs-as-code, saving the company $100,000+ a year.</p></div>
+    <span aria-hidden="true">↗</span>
+  </a>
+  <a class="row" href="https://docs.saucelabs.com/">
+    <span class="label">Developer docs</span>
+    <div><h3>Sauce Labs Docs</h3><p>As the first technical writer, I moved our docs to Docusaurus and wrote API and CLI guides.</p></div>
+    <span aria-hidden="true">↗</span>
+  </a>
+</section>
+<section id="writing">
+  <h2>Case studies</h2>
+  <a class="row" href="claude-code.html">
+    <span class="label">Editorial tools</span>
+    <div><h3>How I built a Claude Code workflow for my docs team</h3><p>How we use Claude Code for release notes and peer review, and what our commit counts miss.</p></div>
+    <span aria-hidden="true">→</span>
+  </a>
+  <a class="row" href="ask-ai.html">
+    <span class="label">Search</span>
+    <div><h3>I built RAG-powered AI search into our docs site. Here’s what I learned.</h3><p>The rubric I used to compare LLMs and why I chose Gemini Flash for our docs site’s Ask AI search tool.</p></div>
+    <span aria-hidden="true">→</span>
+  </a>
+</section>
+<section id="work">
+  <h2>Published documentation</h2>
+  <a class="row" href="https://www.sumologic.com/help/docs/dojo-ai/mcp-server/">
+    <span class="label">How-to guide</span>
+    <div><h3>Sumo Logic MCP Server</h3><p>Set up OAuth for Claude Code, choose the right scopes, and troubleshoot connection errors.</p></div>
+    <span aria-hidden="true">↗</span>
+  </a>
+  <a class="row" href="https://docs.saucelabs.com/web-apps/automated-testing/selenium/selenium4/">
+    <span class="label">How-to guide</span>
+    <div><h3>Upgrading to Selenium 4 on Sauce Labs</h3><p>Compare WebDriver code before and after the upgrade and fix common Selenium 4 errors.</p></div>
+    <span aria-hidden="true">↗</span>
+  </a>
+  <a class="row" href="https://docs.saucelabs.com/mobile-apps/features/virtual-usb/">
+    <span class="label">Tutorial</span>
+    <div><h3>Debugging mobile apps with Virtual USB</h3><p>Use your local debugging tools to test an app on a real device hosted by Sauce Labs.</p></div>
+    <span aria-hidden="true">↗</span>
+  </a>
+  <a class="row" href="https://www.sumologic.com/help/docs/get-started/">
+    <span class="label">Tutorial</span>
+    <div><h3>Getting Started with Sumo Logic</h3><p>I structured the sign-up, quickstart, and checklist sequence our sales team now uses to onboard new customers.</p></div>
+    <span aria-hidden="true">↗</span>
+  </a>
+  <a class="row" href="https://www.sumologic.com/help/docs/dojo-ai/mobot/example-prompts/#advanced-prompt-patterns">
+    <span class="label">How-to guide</span>
+    <div><h3>Advanced prompt patterns for Mobot</h3><p>I wrote prompts for profiling unfamiliar logs and finding gaps in security monitoring.</p></div>
+    <span aria-hidden="true">↗</span>
+  </a>
+  <a class="row" href="https://docs.saucelabs.com/dev/api/">
+    <span class="label">Reference</span>
+    <div><h3>Sauce Labs REST APIs</h3><p>I had a major hand in originally putting together this reference, covering Accounts, Builds, Jobs, Platform, and Storage.</p></div>
+    <span aria-hidden="true">↗</span>
+  </a>
+  <a class="row" href="https://docs.saucelabs.com/secure-connections/sauce-connect-4/">
+    <span class="label">Documentation section</span>
+    <div><h3>Sauce Connect Proxy 4</h3><p>I originally created this entire section from scratch, covering lifecycle, setup, tunnels, security, and troubleshooting.</p></div>
+    <span aria-hidden="true">↗</span>
+  </a>
+  <a class="row" href="https://docs.saucelabs.com/secure-connections/ipsec-vpn/">
+    <span class="label">How-to guide</span>
+    <div><h3>Sauce IPSec Proxy</h3><p>I originally wrote this enterprise IPSec VPN guide, covering setup, network architecture, and running tests through the tunnel.</p></div>
+    <span aria-hidden="true">↗</span>
+  </a>
+  <a class="row" href="archive/api-contract-testing.pdf">
+    <span class="label">Conceptual</span>
+    <div><h3>API Contract Testing</h3><p>Sauce Labs</p><p>Use one OpenAPI spec to verify that a service and its clients agree on requests and responses.</p></div>
+    <span aria-hidden="true">↗</span>
+  </a>
+</section>
+<section id="about">
+  <h2>About me</h2>
+  <p>I started my career as a newspaper reporter in Southern California. I went on to edit at Business Wire and the United Nations, then led an editorial team at Capital Group, where I also drove automation and platform migrations for the marketing org. From there I made the switch to developer documentation at Sauce Labs.</p>
+  <p>Today, I lead the docs team at Sumo Logic, where I write developer documentation and build and maintain the <a href="https://github.com/SumoLogic/sumologic-documentation">platform behind it</a>. Depending on the day, I’m documenting Sumo Logic’s AI agents and MCP server, tuning search results, or figuring out why a build broke.</p>
+  <p>I contribute to open-source documentation for projects like NVIDIA, Algolia DocSearch, and Selenium. I also keep current with Google Cloud’s Generative AI and Digital Leader certifications and Anthropic Academy’s Claude Code coursework.</p>
+</section>
+</main>
+<footer>
     <p>kimsauce.github.io</p>
   </footer>
-
+<script src="theme.js" defer></script>
 </body>
 </html>
